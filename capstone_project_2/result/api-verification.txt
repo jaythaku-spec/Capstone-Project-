@@ -1,0 +1,52 @@
+NetPulse Hands-on 2 live verification
+
+$ python -m uvicorn app.main:app --reload --port 65112
+GET /docs → Swagger displayed all eight operations.
+GET /health
+  HTTP 200 {"status":"ok"}
+GET /devices/summary
+  HTTP 200 {"total_devices":0,"online_count":0,"offline_count":0,"device_types":[]}
+POST /devices {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+  HTTP 201 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+POST /devices {"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}
+  HTTP 201 {"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}
+GET /devices/summary
+  HTTP 200 {"total_devices":2,"online_count":2,"offline_count":0,"device_types":["router","switch"]}
+PATCH /devices/RTR-101/status {"status":"offline"}
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /devices/summary
+  HTTP 200 {"total_devices":2,"online_count":1,"offline_count":1,"device_types":["router","switch"]}
+GET /devices
+  HTTP 200 [{"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"},{"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}]
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T09:45:47.642152Z"}]
+PATCH /devices/RTR-101/status {"status":"offline"}
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T09:45:47.642152Z"}]
+GET /devices/RTR-101/probe
+  HTTP 200 {"device_id":"RTR-101","reachable":true,"simulated":true}
+GET /devices/RTR-101
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T09:45:47.642152Z"}]
+Verified one alert after both PATCH requests and after the probe. The router remained offline.
+POST /devices {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+  HTTP 409 {"detail":"Device RTR-101 already exists."}
+GET /devices/UNKNOWN
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+PATCH /devices/UNKNOWN/status {"status":"offline"}
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+GET /devices/UNKNOWN/probe
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+PATCH /devices/RTR-101/status {"status":"unknown"}
+  HTTP 422 {"detail":[{"type":"enum","loc":["body","status"],"msg":"Input should be 'online' or 'offline'","input":"unknown","ctx":{"expected":"'online' or 'offline'"}}]}
+
+Stopped Uvicorn and restarted it on port 65112.
+GET /devices
+  HTTP 200 []
+GET /alerts
+  HTTP 200 []
+GET /devices/summary
+  HTTP 200 {"total_devices": 0, "online_count": 0, "offline_count": 0, "device_types": []}
+Verified restart cleared all in-memory devices and alerts.
