@@ -1,0 +1,82 @@
+NetPulse Hands-on 3 live verification
+
+Python 3.14.8, FastAPI 0.165.0, SQLAlchemy 2.1.9, SQLite 3.50.4
+Running the project in a disposable working directory against its default netpulse.db.
+$ python -m uvicorn app.main:app --reload --port 51154
+netpulse.db created with tables alerts, devices.
+All Hands-on 2 OpenAPI paths and schemas match. The API still exposes eight operations.
+GET /docs → Swagger displayed all eight operations.
+GET /health
+  HTTP 200 {"status":"ok"}
+GET /devices/summary
+  HTTP 200 {"total_devices":0,"online_count":0,"offline_count":0,"device_types":[]}
+POST /devices {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+  HTTP 201 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+POST /devices {"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}
+  HTTP 201 {"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}
+GET /devices/summary
+  HTTP 200 {"total_devices":2,"online_count":2,"offline_count":0,"device_types":["router","switch"]}
+GET /devices/RTR-101
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+PATCH /devices/RTR-101/status {"status":"offline"}
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /devices/summary
+  HTTP 200 {"total_devices":2,"online_count":1,"offline_count":1,"device_types":["router","switch"]}
+GET /devices
+  HTTP 200 [{"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"},{"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}]
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T10:17:12.503494Z"}]
+PATCH /devices/RTR-101/status {"status":"offline"}
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T10:17:12.503494Z"}]
+GET /devices/RTR-101/probe
+  HTTP 200 {"device_id":"RTR-101","reachable":true,"simulated":true}
+GET /devices/RTR-101
+  HTTP 200 {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"}
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T10:17:12.503494Z"}]
+Verified one alert after both PATCH requests and after the probe. The router remained offline.
+POST /devices {"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}
+  HTTP 409 {"detail":"Device RTR-101 already exists."}
+GET /devices/UNKNOWN
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+PATCH /devices/UNKNOWN/status {"status":"offline"}
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+GET /devices/UNKNOWN/probe
+  HTTP 404 {"detail":"Device UNKNOWN was not found."}
+PATCH /devices/RTR-101/status {"status":"unknown"}
+  HTTP 422 {"detail":[{"type":"enum","loc":["body","status"],"msg":"Input should be 'online' or 'offline'","input":"unknown","ctx":{"expected":"'online' or 'offline'"}}]}
+
+$ python -m pytest -q
+.................                                                        [100%]
+17 passed in 0.82s
+Verified pytest left the live SQLite file and API responses unchanged.
+
+$ python -m examples.sqlite_crud_demo
+SQLite CRUD demo using a temporary database
+Create: inserted DEMO-101 with status online.
+Read: looked up DEMO-101 (Demo Router).
+Update: changed DEMO-101 to offline.
+Delete: removed DEMO-101 and confirmed it was absent.
+Verified the CRUD demo left the live SQLite file and API responses unchanged.
+
+$ python -m examples.async_probe_demo
+Sequential results: [{'device_id': 'RTR-101', 'reachable': True, 'simulated': True}, {'device_id': 'SW-102', 'reachable': True, 'simulated': True}, {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]
+Sequential elapsed: 0.603 seconds
+Concurrent results: [{'device_id': 'RTR-101', 'reachable': True, 'simulated': True}, {'device_id': 'SW-102', 'reachable': True, 'simulated': True}, {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]
+Concurrent elapsed: 0.202 seconds
+
+Stopped Uvicorn and restarted it on port 51154 with the same netpulse.db.
+GET /docs → Swagger displayed all eight operations.
+GET /devices
+  HTTP 200 [{"device_id":"RTR-101","name":"Branch Router","device_type":"router","ip_address":"192.168.10.1","status":"offline"},{"device_id":"SW-102","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.2","status":"online"}]
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-101","message":"Device RTR-101 went offline.","timestamp":"2026-12-03T10:17:12.503494Z"}]
+GET /devices/summary
+  HTTP 200 {"total_devices":2,"online_count":1,"offline_count":1,"device_types":["router","switch"]}
+Verified both devices, the original alert and timestamp, and the summary survived restart.
+Verified a probe after restart left all saved records unchanged.
+capstone_project_3/.gitignore:6:netpulse.db	netpulse.db
+capstone_project_3/.gitignore:7:netpulse.db-*	netpulse.db-journal
+capstone_project_3/.gitignore:2:__pycache__/	app/__pycache__/main.cpython-314.pyc

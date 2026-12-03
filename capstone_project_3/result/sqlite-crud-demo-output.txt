@@ -1,0 +1,5 @@
+SQLite CRUD demo using a temporary database
+Create: inserted DEMO-101 with status online.
+Read: looked up DEMO-101 (Demo Router).
+Update: changed DEMO-101 to offline.
+Delete: removed DEMO-101 and confirmed it was absent.
