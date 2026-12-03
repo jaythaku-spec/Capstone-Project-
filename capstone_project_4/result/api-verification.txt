@@ -1,0 +1,83 @@
+NetPulse Hands-on 4 live verification
+
+Prepared a disposable database using the Hands-on 3 application.
+$ python -m uvicorn app.main:app --reload --port 53763
+GET /devices → HTTP 200, X-Request-ID: 76908c2b86e145b9a68d55a388b1c1af
+  [{"device_id":"RTR-101","name":"Existing Router","device_type":"router","ip_address":"192.168.10.1","status":"online"}]
+Confirmed the Hands-on 3 device is still available in the same SQLite file.
+Verified the same OpenAPI paths and schemas as Hands-on 3.
+GET /docs → Swagger displayed all eight operations.
+POST /devices {"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"online"}
+  HTTP 201 {"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"online"}
+POST /devices {"device_id":"SW-402","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.42","status":"online"}
+  HTTP 201 {"device_id":"SW-402","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.42","status":"online"}
+GET /health → HTTP 200, X-Request-ID: cf116f9376334618bc5ef8c38dcc50e1
+  {"status":"ok"}
+GET /health → HTTP 200, X-Request-ID: lab-trace-101
+  {"status":"ok"}
+GET /health → HTTP 200, X-Request-ID: c58a981a51c642ffbc5f3dcd4a0a4c0a
+  {"status":"ok"}
+$ curl -i -X PATCH http://127.0.0.1:53763/devices/RTR-401/status -H "X-Request-ID: lab-trace-401" -H "Content-Type: application/json" -d '{"status":"offline"}'
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 10:53:58 GMT
+server: uvicorn
+content-length: 117
+content-type: application/json
+x-request-id: lab-trace-401
+
+{"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"}
+GET /alerts → HTTP 200, X-Request-ID: 4893e3243c2140d2b46f8e937fb97d6e
+  [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+PATCH /devices/RTR-401/status → HTTP 200, X-Request-ID: repeat-trace-401
+  {"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"}
+GET /alerts → HTTP 200, X-Request-ID: 0c41ca303c954bad9c24839f3a60d1c6
+  [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+GET /devices/RTR-401/probe → HTTP 200, X-Request-ID: 24638adb37fb46f987de14b3f0465211
+  {"device_id":"RTR-401","reachable":true,"simulated":true}
+GET /devices/RTR-401 → HTTP 200, X-Request-ID: c5f0c0a6479542b48c6840eee8fbafee
+  {"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"}
+GET /alerts → HTTP 200, X-Request-ID: 2fcaf45009f84d75bbfdabeb1c6628f5
+  [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+GET /devices/summary → HTTP 200, X-Request-ID: 8f8e33b96a5843fabc67b134533557f6
+  {"total_devices":3,"online_count":2,"offline_count":1,"device_types":["router","switch"]}
+GET /devices/unknown-404 → HTTP 404, X-Request-ID: lab-trace-301
+  {"detail":"Device unknown-404 was not found."}
+POST /devices → HTTP 409, X-Request-ID: lab-trace-409
+  {"detail":"Device RTR-401 already exists."}
+PATCH /devices/RTR-401/status returned HTTP 422 with X-Request-ID: lab-trace-422.
+GET /devices → HTTP 200, X-Request-ID: 1cb80a319cbb4bfb860199e0d9bfbf2f
+  [{"device_id":"RTR-101","name":"Existing Router","device_type":"router","ip_address":"192.168.10.1","status":"online"},{"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"},{"device_id":"SW-402","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.42","status":"online"}]
+$ python -m pytest -q
+.............................                                            [100%]
+29 passed in 1.37s
+GET /devices → HTTP 200, X-Request-ID: e902fcd92b5d4a50b3f2b94c59befc9e
+  [{"device_id":"RTR-101","name":"Existing Router","device_type":"router","ip_address":"192.168.10.1","status":"online"},{"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"},{"device_id":"SW-402","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.42","status":"online"}]
+GET /alerts → HTTP 200, X-Request-ID: 45e1ef96d5594971b1a7ac0e28172657
+  [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+Verified pytest left the live SQLite file and API records unchanged.
+$ python -m pytest -q -rP tests/test_request_tracing.py::test_rendered_json_masks_sensitive_fields
+.                                                                        [100%]
+==================================== PASSES ====================================
+__________________ test_rendered_json_masks_sensitive_fields ___________________
+----------------------------- Captured stdout call -----------------------------
+{"device_id": "RTR-TEST", "ToKeN": "***", "PASSWORD": "***", "api_key": "***", "Authorization": "***", "secret": "***", "event": "redaction_demo", "level": "info", "timestamp": "2026-12-03T10:54:01.800038Z"}
+1 passed in 0.44s
+
+Stopped and restarted Uvicorn on port 53763 with the same SQLite file.
+GET /devices → HTTP 200, X-Request-ID: 48fdd24884bf43019905cb65f5425816
+  [{"device_id":"RTR-101","name":"Existing Router","device_type":"router","ip_address":"192.168.10.1","status":"online"},{"device_id":"RTR-401","name":"Branch Router","device_type":"router","ip_address":"192.168.10.41","status":"offline"},{"device_id":"SW-402","name":"Floor Switch","device_type":"switch","ip_address":"192.168.10.42","status":"online"}]
+GET /alerts → HTTP 200, X-Request-ID: 1ab729f8d902413a905630f59ea79977
+  [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+GET /devices/summary → HTTP 200, X-Request-ID: 586a050203de49bc94f5ef40b0d0a993
+  {"total_devices":3,"online_count":2,"offline_count":1,"device_types":["router","switch"]}
+GET /docs → Swagger displayed all eight operations.
+GET /alerts
+  HTTP 200 [{"device_id":"RTR-401","message":"Device RTR-401 went offline.","timestamp":"2026-12-03T10:53:58.875428Z"}]
+Verified the same three saved devices, summary and single alert after restart.
+
+Verified 40 application events as JSON. Three events shared lab-trace-401.
+{"device_id": "RTR-401", "event": "device_status_changed", "request_id": "lab-trace-401", "level": "info", "timestamp": "2026-12-03T10:53:58.878265Z"}
+{"device_id": "RTR-401", "event": "offline_alert_created", "request_id": "lab-trace-401", "level": "info", "timestamp": "2026-12-03T10:53:58.878380Z"}
+{"method": "PATCH", "path": "/devices/{device_id}/status", "status_code": 200, "duration_ms": 5.059, "event": "request_completed", "request_id": "lab-trace-401", "level": "info", "timestamp": "2026-12-03T10:53:58.878678Z"}
+Verified one WARNING and one completion for the 404, and one completion for the repeated PATCH.
+Verified the console excluded the query value, invalid request ID and invalid body value.
