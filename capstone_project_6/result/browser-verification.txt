@@ -1,0 +1,19 @@
+Swagger POST /devices returned 201, defaulted the UUID-style device to online, and included X-Request-ID.
+Repeating the Swagger registration returned 409 with a useful duplicate-ID message.
+Dashboard loaded 16 SQLite devices through Vite before registration, including the original UUID.
+Blank required fields and invalid IPv4 inputs were rejected before any POST request.
+The form stayed open and showed meaningful messages for a real 409, a real 422, and an interrupted request.
+Mobile form POST /devices → 201, X-Request-ID: 0cc5ff1f1dbc4339a973e7d91f213994. Loading, success, form close, and both refresh requests verified.
+React GET /devices?search=Chennai → 200 with 1 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+React GET /devices?status=offline → 200 with 4 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+React GET /devices?device_type=router → 200 with 7 matching rows. Full totals 17/13/4.
+React GET /devices?status=online&device_type=router → 200 with 5 matching rows. Full totals 17/13/4.
+React GET /devices?search=Chennai&status=online&device_type=router → 200 with 1 matching rows. Full totals 17/13/4.
+React GET /devices?search=NoSuchDevice&status=online&device_type=router → 200 with 0 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+Clear Filters reset all three controls and restored the complete inventory.
+React GET /devices?search=Chennai → 200 with 1 matching rows. Full totals 17/13/4.
+The inventory displayed an API error, retained full totals, and recovered on retry.
+Browser refresh fetched the same 17 SQLite records over HTTP 200.

@@ -1,0 +1,51 @@
+NetPulse Hands-on 6 verification
+FastAPI http://127.0.0.1:50535
+Vite http://127.0.0.1:50536
+
+Using a disposable copy and SQLite file to exercise the original API and preserve demo records.
+Swagger POST /devices returned 201, defaulted the UUID-style device to online, and included X-Request-ID.
+Repeating the Swagger registration returned 409 with a useful duplicate-ID message.
+$ python scripts/seed_devices.py
+Inserted: 15
+Skipped: 0
+Dashboard loaded 16 SQLite devices through Vite before registration, including the original UUID.
+Blank required fields and invalid IPv4 inputs were rejected before any POST request.
+The form stayed open and showed meaningful messages for a real 409, a real 422, and an interrupted request.
+Mobile form POST /devices → 201, X-Request-ID: 0cc5ff1f1dbc4339a973e7d91f213994. Loading, success, form close, and both refresh requests verified.
+React GET /devices?search=Chennai → 200 with 1 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+React GET /devices?status=offline → 200 with 4 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+React GET /devices?device_type=router → 200 with 7 matching rows. Full totals 17/13/4.
+React GET /devices?status=online&device_type=router → 200 with 5 matching rows. Full totals 17/13/4.
+React GET /devices?search=Chennai&status=online&device_type=router → 200 with 1 matching rows. Full totals 17/13/4.
+React GET /devices?search=NoSuchDevice&status=online&device_type=router → 200 with 0 matching rows. Full totals 17/13/4.
+React GET /devices → 200 with 17 matching rows. Full totals 17/13/4.
+Clear Filters reset all three controls and restored the complete inventory.
+React GET /devices?search=Chennai → 200 with 1 matching rows. Full totals 17/13/4.
+The inventory displayed an API error, retained full totals, and recovered on retry.
+Browser refresh fetched the same 17 SQLite records over HTTP 200.
+OpenAPI matches Hands-on 5 exactly, including its eight operations and request schemas.
+POST /devices requires device_id, name, device_type and ip_address. The optional status defaults to online.
+GET /devices and the React table agree on 17 devices. GET /devices/summary returned 17 total, 13 online and 4 offline.
+GET /devices?search=Chennai → HTTP 200, 1 records.
+GET /devices?search=192.168.80.10 → HTTP 200, 1 records.
+GET /devices?status=offline → HTTP 200, 4 records.
+GET /devices?device_type=router → HTTP 200, 7 records.
+GET /devices?device_type=switch → HTTP 200, 5 records.
+GET /devices?device_type=server → HTTP 200, 5 records.
+GET /devices?status=online&device_type=router → HTTP 200, 5 records.
+GET /devices?search=Chennai&status=online&device_type=router → HTTP 200, 1 records.
+GET /devices?search=NoSuchDevice → HTTP 200, 0 records.
+GET /devices?limit=5&offset=5 → HTTP 200, 5 records.
+GET /devices?offset=1 → HTTP 200, 10 records.
+GET /devices?limit=0 → HTTP 422 with X-Request-ID.
+GET /devices?limit=101 → HTTP 422 with X-Request-ID.
+GET /devices?offset=-1 → HTTP 422 with X-Request-ID.
+The simulated probe still works and registration created no offline alert.
+$ python -m pytest tests/ -q
+..............................................                           [100%]
+46 passed in 1.18s
+Pytest left all 17 live devices and the SQLite file intact.
+The successful React registration shared one request ID through all three structured log events.
+Uvicorn restarted on the same SQLite file. The original UUID and the React registration were still present.
