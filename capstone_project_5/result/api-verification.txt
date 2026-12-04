@@ -1,0 +1,40 @@
+NetPulse Hands-on 5 verification
+FastAPI http://127.0.0.1:64231
+Vite http://127.0.0.1:64232
+
+Using a disposable working directory with SQLite and the actual Hands-on 4 backend to create one original demo record.
+Hands-on 4 wrote one online device with its UUID-style ID to SQLite.
+$ python scripts/seed_devices.py
+Inserted: 15
+Skipped: 0
+$ python scripts/seed_devices.py
+Inserted: 0
+Skipped: 15
+All eight operations remain available. Only GET /devices gained query parameters and their validation response.
+GET /devices → HTTP 200, all 16 records in the JSON list. All 15 demo rows match the brief exactly.
+Original UUID preserved: 95d48e3c-7846-4f48-bc14-ca1bba899a3b.
+GET /devices?status=offline → HTTP 200, 4 records: RTR-502, RTR-505, SW-503, SRV-503
+GET /devices?device_type=router → HTTP 200, 6 records: 95d48e3c-7846-4f48-bc14-ca1bba899a3b, RTR-501, RTR-502, RTR-503, RTR-504, RTR-505
+GET /devices?search=Cisco → HTTP 200, 2 records: RTR-501, SW-501
+GET /devices?limit=5&offset=5 → HTTP 200, 5 records: RTR-505, SRV-501, SRV-502, SRV-503, SRV-504
+GET /devices?offset=1 → HTTP 200, 10 records: RTR-501, RTR-502, RTR-503, RTR-504, RTR-505, SRV-501, SRV-502, SRV-503, SRV-504, SRV-505
+GET /devices?limit=0 → HTTP 422 with X-Request-ID.
+GET /devices?limit=101 → HTTP 422 with X-Request-ID.
+GET /devices?offset=-1 → HTTP 422 with X-Request-ID.
+GET /devices/summary → HTTP 200 {"total_devices": 16, "online_count": 12, "offline_count": 4, "device_types": ["router", "server", "switch"]}
+GET /alerts → HTTP 200 []. Seeded offline devices created no alerts.
+$ python -m pytest -q
+......................................                                   [100%]
+38 passed in 1.09s
+The live inventory and SQLite bytes are unchanged after pytest.
+Paginated GET /devices echoed its supplied request ID and logged the corresponding JSON completion event.
+Uvicorn restarted against the same file and returned the same 16 devices.
+
+Browser verified loading and empty states against an empty SQLite inventory (HTTP 200).
+Browser verified the error state and retry when the FastAPI server was stopped.
+Browser network: GET http://127.0.0.1:64232/devices → HTTP 200, X-Request-ID: 5c2fefb4422047bfb9cd5b8ed93cd313.
+The Vite proxy returned the same 16 SQLite records as FastAPI. All five rendered columns match the response.
+Browser refresh fetched GET /devices again with HTTP 200 and rendered 16 total, 12 online, and 4 offline.
+At a 390 px viewport, the page fits the screen and the inventory table scrolls within its panel.
+Swagger GET /devices returned HTTP 200 and 16 records.
+Swagger GET /devices?status=offline returned HTTP 200 and 4 records.

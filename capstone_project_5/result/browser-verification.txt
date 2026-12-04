@@ -1,0 +1,8 @@
+Browser verified loading and empty states against an empty SQLite inventory (HTTP 200).
+Browser verified the error state and retry when the FastAPI server was stopped.
+Browser network: GET http://127.0.0.1:64232/devices → HTTP 200, X-Request-ID: 5c2fefb4422047bfb9cd5b8ed93cd313.
+The Vite proxy returned the same 16 SQLite records as FastAPI. All five rendered columns match the response.
+Browser refresh fetched GET /devices again with HTTP 200 and rendered 16 total, 12 online, and 4 offline.
+At a 390 px viewport, the page fits the screen and the inventory table scrolls within its panel.
+Swagger GET /devices returned HTTP 200 and 16 records.
+Swagger GET /devices?status=offline returned HTTP 200 and 4 records.
