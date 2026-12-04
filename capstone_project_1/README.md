@@ -2,7 +2,7 @@
 
 This is the combined NetPulse application for Hands-on 1–7 and 9. FastAPI manages devices and alerts in SQLite, and the React dashboard shows inventory and analytics. Admins can register devices and update their status. Viewers can browse the dashboard and use the simulated probe.
 
-[Milestone evidence and combined verification](result/README.md) · [Security assessment](SECURITY_ASSESSMENT.md) · [Standalone Hands-on 8 Django project](../capstone_project_8/README.md)
+[Interface gallery](INTERFACES.md) · [Milestone evidence and combined verification](result/README.md) · [Security assessment](SECURITY_ASSESSMENT.md) · [Standalone Hands-on 8 Django project](../capstone_project_8/README.md)
 
 ## Run locally
 
@@ -46,7 +46,7 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Sign in as `admin` or `viewer` using the password you set for the account. Vite forwards `/api/` requests to FastAPI on port 8001. Set `NETPULSE_API_URL` in the Vite process environment to use another backend URL. `NETPULSE_CORS_ORIGINS` configures the backend's browser origins. [React dashboard](http://127.0.0.1:5173/) · [Swagger UI](http://127.0.0.1:8001/docs) · [OpenAPI JSON](http://127.0.0.1:8001/openapi.json) · [Health](http://127.0.0.1:8001/health)
+Sign in as `admin` or `viewer` using the password you set for the account. Vite forwards `/api/` requests to FastAPI on port 8001. Set `NETPULSE_API_URL` in the Vite process environment to use another backend URL. `NETPULSE_CORS_ORIGINS` configures the backend's browser origins. [Local React dashboard](http://127.0.0.1:5173/) · [Swagger UI](http://127.0.0.1:8001/docs) · [OpenAPI JSON](http://127.0.0.1:8001/openapi.json) · [Health](http://127.0.0.1:8001/health)
 
 ## API and roles
 
