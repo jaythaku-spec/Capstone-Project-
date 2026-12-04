@@ -1,0 +1,5 @@
+Chrome verified analytics loading, the genuine empty-alert state, and recovery after an interrupted analytics request.
+React registered RTR-106 with HTTP 201 and refreshed analytics, inventory, and summary cards to 17/13/4.
+Search and Clear Filters continued to work while analytics remained based on the full SQLite inventory.
+Browser refresh reproduced the full dashboard. Analytics panels stacked correctly on a 390 px viewport.
+Swagger GET /analytics/devices → HTTP 200 with X-Request-ID e1ee2bf7cb344ee6872813fbdf9c0c13.

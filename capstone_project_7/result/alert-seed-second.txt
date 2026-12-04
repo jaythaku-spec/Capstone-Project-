@@ -1,0 +1,4 @@
+Backup: backups/netpulse-before-demo-20261204T045225Z-x2dmjsme.db
+Inserted: 0
+Skipped: 4
+Demo alert IDs: 1, 2, 3, 4

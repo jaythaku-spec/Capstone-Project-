@@ -1,0 +1,147 @@
+{
+  "total_devices": 17,
+  "online_count": 13,
+  "offline_count": 4,
+  "devices_by_type": [
+    {
+      "device_type": "router",
+      "online_count": 5,
+      "offline_count": 2
+    },
+    {
+      "device_type": "switch",
+      "online_count": 4,
+      "offline_count": 1
+    },
+    {
+      "device_type": "server",
+      "online_count": 4,
+      "offline_count": 1
+    }
+  ],
+  "total_alerts": 4,
+  "alerts_by_device": [
+    {
+      "device_id": "RTR-502",
+      "device_name": "Branch-Router-02",
+      "alert_count": 2
+    },
+    {
+      "device_id": "RTR-505",
+      "device_name": "Lab-Router-05",
+      "alert_count": 1
+    },
+    {
+      "device_id": "SRV-503",
+      "device_name": "Backup-Server-03",
+      "alert_count": 1
+    },
+    {
+      "device_id": "95d48e3c-7846-4f48-bc14-ca1bba899a3b",
+      "device_name": "Existing Core Router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-106",
+      "device_name": "Chennai-Edge-Router",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-501",
+      "device_name": "Cisco-Core-Router-01",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-503",
+      "device_name": "Office-Router-03",
+      "alert_count": 0
+    },
+    {
+      "device_id": "RTR-504",
+      "device_name": "Edge-Router-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-501",
+      "device_name": "App-Server-01",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-502",
+      "device_name": "Database-Server-02",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-504",
+      "device_name": "File-Server-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SRV-505",
+      "device_name": "Monitoring-Server-05",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-501",
+      "device_name": "Cisco-Edge-Switch-01",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-502",
+      "device_name": "Floor-Switch-02",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-503",
+      "device_name": "Branch-Switch-03",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-504",
+      "device_name": "Lab-Switch-04",
+      "alert_count": 0
+    },
+    {
+      "device_id": "SW-505",
+      "device_name": "Access-Switch-05",
+      "alert_count": 0
+    }
+  ],
+  "repeated_alert_devices": [
+    {
+      "device_id": "RTR-502",
+      "device_name": "Branch-Router-02",
+      "alert_count": 2
+    }
+  ],
+  "latest_alerts": [
+    {
+      "alert_id": 2,
+      "device_id": "RTR-502",
+      "device_name": "Branch-Router-02",
+      "message": "[DEMO:Hands-on 7/02] The device remains offline after a follow-up check.",
+      "timestamp": "2026-12-04T04:50:24.445238Z"
+    },
+    {
+      "alert_id": 4,
+      "device_id": "SRV-503",
+      "device_name": "Backup-Server-03",
+      "message": "[DEMO:Hands-on 7/04] The device missed a scheduled health check.",
+      "timestamp": "2026-12-04T04:45:24.445238Z"
+    },
+    {
+      "alert_id": 3,
+      "device_id": "RTR-505",
+      "device_name": "Lab-Router-05",
+      "message": "[DEMO:Hands-on 7/03] A scheduled check received no device response.",
+      "timestamp": "2026-12-04T04:40:24.445238Z"
+    },
+    {
+      "alert_id": 1,
+      "device_id": "RTR-502",
+      "device_name": "Branch-Router-02",
+      "message": "[DEMO:Hands-on 7/01] Interface health check reported the device offline.",
+      "timestamp": "2026-12-04T04:34:24.445238Z"
+    }
+  ]
+}

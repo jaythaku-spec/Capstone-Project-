@@ -1,0 +1,90 @@
+NetPulse Hands-on 7 verification
+FastAPI http://127.0.0.1:53480
+Vite http://127.0.0.1:53481
+
+The verification uses a disposable SQLite file and the Hands-on 6 app to create the initial device record.
+$ python scripts/seed_devices.py
+Inserted: 15
+Skipped: 0
+Chrome verified analytics loading, the genuine empty-alert state, and recovery after an interrupted analytics request.
+$ python scripts/seed_alerts.py
+Backup: backups/netpulse-before-demo-20261204T045224Z-o8zfmt7y.db
+Inserted: 4
+Skipped: 0
+Demo alert IDs: 1, 2, 3, 4
+Opened backups/netpulse-before-demo-20261204T045224Z-o8zfmt7y.db: integrity ok, 16 devices and 0 alerts.
+$ python scripts/seed_alerts.py
+Backup: backups/netpulse-before-demo-20261204T045225Z-x2dmjsme.db
+Inserted: 0
+Skipped: 4
+Demo alert IDs: 1, 2, 3, 4
+Opened backups/netpulse-before-demo-20261204T045225Z-x2dmjsme.db: integrity ok, 16 devices and 4 alerts.
+The repeat seed left the SQLite file byte-for-byte identical.
+React registered RTR-106 with HTTP 201 and refreshed analytics, inventory, and summary cards to 17/13/4.
+Search and Clear Filters continued to work while analytics remained based on the full SQLite inventory.
+Browser refresh reproduced the full dashboard. Analytics panels stacked correctly on a 390 px viewport.
+Swagger GET /analytics/devices → HTTP 200 with X-Request-ID e1ee2bf7cb344ee6872813fbdf9c0c13.
+The analytics GET adds one operation. The eight existing operations and their schemas match Hands-on 6.
+GROUP BY produced Router 5/2, Switch 4/1, and Server 4/1 online/offline counts.
+LEFT JOIN retained all 17 devices, including 14 with zero alerts.
+INNER JOIN and HAVING returned Branch-Router-02 (RTR-502) with 2 alerts.
+The latest-alert subquery returned alert IDs 2, 4, 3, 1 in descending timestamp order.
+Analytics requests left the SQLite file unchanged.
+$ python scripts/inspect_sqlite.py
+SQLite 3.50.4 | netpulse.db
+PRAGMA integrity_check: ok
+devices indexes: sqlite_autoindex_devices_1
+alerts indexes: none
+
+Device type and status groups
+SELECT devices.device_type, devices.status, count(devices.device_id) AS device_count
+FROM devices
+WHERE devices.device_type IN ('router', 'switch', 'server') AND (devices.status = 'online' OR devices.status = 'offline') GROUP BY devices.device_type, devices.status
+  SCAN devices
+  USE TEMP B-TREE FOR GROUP BY
+
+Total alerts
+SELECT count(alerts.id) AS count_1
+FROM alerts
+  SCAN alerts
+
+Alerts per device
+SELECT devices.device_id, devices.name AS device_name, count(alerts.id) AS alert_count
+FROM devices LEFT OUTER JOIN alerts ON devices.device_id = alerts.device_id GROUP BY devices.device_id, devices.name ORDER BY alert_count DESC, devices.device_id
+  SCAN devices USING INDEX sqlite_autoindex_devices_1
+  SEARCH alerts USING AUTOMATIC COVERING INDEX (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+Repeated-alert devices
+SELECT devices.device_id, devices.name AS device_name, count(alerts.id) AS alert_count
+FROM devices JOIN alerts ON devices.device_id = alerts.device_id GROUP BY devices.device_id, devices.name
+HAVING count(alerts.id) > 1 ORDER BY alert_count DESC, devices.device_id
+  SCAN alerts
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR ORDER BY
+
+Latest alert events
+SELECT alerts.id AS alert_id, alerts.device_id, devices.name AS device_name, alerts.message, alerts.timestamp
+FROM alerts JOIN (SELECT alerts.id AS id
+FROM alerts ORDER BY alerts.timestamp DESC, alerts.id DESC
+ LIMIT 5 OFFSET 0) AS latest_alert_ids ON alerts.id = latest_alert_ids.id LEFT OUTER JOIN devices ON devices.device_id = alerts.device_id ORDER BY alerts.timestamp DESC, alerts.id DESC
+  CO-ROUTINE latest_alert_ids
+  SCAN alerts
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN latest_alert_ids
+  SEARCH alerts USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+$ python -m pytest -q
+......................................................                   [100%]
+54 passed in 1.38s
+The same devices, four demo alerts, and repeat count survived a Uvicorn restart.
+
+Cleanup verification after the captured dashboard run:
+$ python scripts/seed_alerts.py --cleanup
+Backup: backups/netpulse-before-demo-20261204T045234Z-d7e6n9lc.db
+Removed: 4
+Removed alert IDs: 1, 2, 3, 4
+Opened backups/netpulse-before-demo-20261204T045234Z-d7e6n9lc.db: integrity ok, 17 devices and 5 alerts.
+Cleanup preserved all 17 device rows and the ordinary offline alert. SQLite integrity_check: ok.

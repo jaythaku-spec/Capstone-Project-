@@ -1,0 +1,7 @@
+Source commit: e71c2d3162b6d790b5012f01c8ab93b9c72f4697
+Annotated tag: netpulse-hands-on-07
+Git diff --check: passed
+Source archive: NetPulse_HandsOn07_Source.zip
+Verified ZIP integrity and all 41 tracked source files.
+SHA-256: f3bc20f9884b01d03b9ee4634f950a03306b2f9e2e508a32a5151a9da1a1e49b
+Extracted source verification: 54 pytest tests passed, and the production build succeeded.
