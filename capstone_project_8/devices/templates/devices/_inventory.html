@@ -1,0 +1,68 @@
+{% url request.resolver_match.view_name as inventory_url %}
+<section class="inventory" aria-labelledby="inventory-title">
+  <header class="inventory-header">
+    <h2 id="inventory-title">Device inventory</h2>
+    {% if filters_active %}
+      <span class="match-count">{{ devices|length }} match{{ devices|length|pluralize:'es' }}</span>
+    {% endif %}
+  </header>
+
+  <form class="inventory-filters" action="{{ inventory_url }}" method="get" aria-label="Inventory filters">
+    <div class="field field-search">
+      {{ filters.search.label_tag }}
+      {{ filters.search }}
+      {{ filters.search.errors }}
+    </div>
+    <div class="field">
+      {{ filters.device_type.label_tag }}
+      {{ filters.device_type }}
+      {{ filters.device_type.errors }}
+    </div>
+    <div class="field">
+      {{ filters.status.label_tag }}
+      {{ filters.status }}
+      {{ filters.status.errors }}
+    </div>
+    <div class="filter-actions">
+      <button class="button button-primary" type="submit">Apply filters</button>
+      <a class="button button-secondary" href="{{ inventory_url }}">Clear filters</a>
+    </div>
+  </form>
+
+  {% if devices %}
+    <div class="table-scroll" role="region" aria-label="Devices table" tabindex="0">
+      <table>
+        <caption class="visually-hidden">NetPulse device inventory</caption>
+        <thead>
+          <tr>
+            <th scope="col">Device / ID</th>
+            <th scope="col">Type</th>
+            <th scope="col">IP address</th>
+            <th scope="col">Status</th>
+            <th scope="col">Location</th>
+            <th scope="col">Added</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for device in devices %}
+            <tr>
+              <th scope="row">
+                <span class="device-name">{{ device.device_name }}</span>
+                <code class="device-id">{{ device.device_id }}</code>
+              </th>
+              <td>{{ device.get_device_type_display }}</td>
+              <td><code>{{ device.ip_address }}</code></td>
+              <td><span class="status status-{{ device.status }}">{{ device.get_status_display }}</span></td>
+              <td>{{ device.location }}</td>
+              <td><time datetime="{{ device.created_at|date:'c' }}">{{ device.created_at|date:'d M Y' }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif filters_active %}
+    <p class="empty-state">No devices match these filters.</p>
+  {% else %}
+    <p class="empty-state">No devices registered yet.</p>
+  {% endif %}
+</section>

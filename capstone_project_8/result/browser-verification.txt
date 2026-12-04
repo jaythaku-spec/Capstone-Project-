@@ -1,0 +1,13 @@
+Empty dashboard returned HTTP 200 with 0 total, 0 online, 0 offline, and 0 locations.
+The public Add device link reversed to the Django Admin add form and redirected an anonymous browser to login.
+Seeded overview returned HTTP 200 and rendered 15 device rows with totals 15 / 11 / 4 / 5.
+GET /devices/?search=Chennai → HTTP 200, 3 device rows.
+GET /devices/?status=offline → HTTP 200, 4 device rows.
+GET /devices/?device_type=router → HTTP 200, 5 device rows.
+GET /devices/?search=Hyderabad&device_type=router&status=offline → HTTP 200, 1 device rows.
+GET /devices/?search=NoSuchDevice&device_type=router&status=offline → HTTP 200, 0 device rows.
+Combined filters preserved the selected GET values. Clear filters restored all 15 devices.
+At 390 px, navigation and filters fit the screen and the inventory table scrolls within its panel.
+Add device opened the real authenticated Admin form. Saving a new server produced a successful create message.
+Admin Change saved the updated name and offline status. Admin IP search and Offline filtering returned that one device.
+Admin Delete removed the disposable verification device. The original 15 devices and dashboard totals were restored.

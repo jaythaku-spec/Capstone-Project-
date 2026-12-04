@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}NetPulse{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'devices/netpulse.css' %}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="{% url 'devices:dashboard' %}">
+          <span class="brand-mark" aria-hidden="true">NP</span>
+          <span>NetPulse</span>
+        </a>
+        <nav class="navigation" aria-label="Main navigation">
+          <a href="{% url 'devices:dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">▦</span> Overview
+          </a>
+          <a href="{% url 'devices:device_list' %}"{% if request.resolver_match.url_name == 'device_list' %} aria-current="page"{% endif %}>
+            <span class="nav-icon" aria-hidden="true">▤</span> Devices
+          </a>
+          <a class="nav-admin" href="{% url 'admin:index' %}">Django Admin <span aria-hidden="true">↗</span></a>
+        </nav>
+      </aside>
+
+      <main id="main" class="workspace" tabindex="-1">
+        <header class="page-header">
+          <div>
+            <h1>{% block heading %}Device overview{% endblock %}</h1>
+            {% block subtitle %}{% endblock %}
+          </div>
+          <a class="button button-primary" href="{% url 'admin:devices_device_add' %}">
+            <span aria-hidden="true">+</span> Add device
+          </a>
+        </header>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

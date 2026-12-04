@@ -1,0 +1,8 @@
+7 objects imported automatically (use -v 2 for details).
+
+Device.objects.all(): ['NP-DEMO-RTR-001', 'NP-DEMO-RTR-002', 'NP-DEMO-RTR-003', 'NP-DEMO-RTR-004', 'NP-DEMO-RTR-005', 'NP-DEMO-SRV-001', 'NP-DEMO-SRV-002', 'NP-DEMO-SRV-003', 'NP-DEMO-SRV-004', 'NP-DEMO-SRV-005', 'NP-DEMO-SW-001', 'NP-DEMO-SW-002', 'NP-DEMO-SW-003', 'NP-DEMO-SW-004', 'NP-DEMO-SW-005']
+Device.objects.count(): 15
+filter(status=offline): 4
+filter(device_type=router): 5
+filter(location=Chennai): 3
+filter(device_name__icontains=Chennai): ['Chennai-Core-Router', 'Chennai-App-Server', 'Chennai-Access-Switch']

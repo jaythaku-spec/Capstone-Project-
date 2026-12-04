@@ -36,6 +36,38 @@ def test_registration(service: DeviceService, router: DeviceCreate) -> None:
     assert service.list() == [registered]
 
 
+def test_empty_device_summary(service: DeviceService) -> None:
+    assert service.get_device_summary().model_dump(mode="json") == {
+        "total_devices": 0,
+        "online_count": 0,
+        "offline_count": 0,
+        "device_types": [],
+    }
+
+
+def test_device_summary_counts_and_sorts_unique_types(
+    service: DeviceService, router: DeviceCreate
+) -> None:
+    service.register(
+        DeviceCreate(
+            device_id="SW-102",
+            name="Floor Switch",
+            device_type="switch",
+            ip_address="192.168.10.2",
+        )
+    )
+    service.register(router)
+    service.register(router.model_copy(update={"device_id": "RTR-103"}))
+    service.update_status(router.device_id, DeviceStatus.OFFLINE)
+
+    assert service.get_device_summary().model_dump(mode="json") == {
+        "total_devices": 3,
+        "online_count": 2,
+        "offline_count": 1,
+        "device_types": ["router", "switch"],
+    }
+
+
 def test_duplicate_id_is_rejected(service: DeviceService, router: DeviceCreate) -> None:
     service.register(router)
 

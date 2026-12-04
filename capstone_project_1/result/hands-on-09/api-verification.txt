@@ -1,0 +1,8 @@
+GET /health and GET /docs returned 200 without an account.
+Missing token, invalid token and invalid login each returned 401 with the Bearer challenge and a generic error.
+Admin login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+Viewer login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+POST /devices as Viewer returned 403 Forbidden.
+PATCH /devices/RTR-106/status as Viewer returned 403 Forbidden.
+Viewer probe was simulated and read-only.
+CORS allowed both configured local frontend origins and rejected an unconfigured origin. Security headers appeared across successful and rejected responses. Preflight responses included request IDs.

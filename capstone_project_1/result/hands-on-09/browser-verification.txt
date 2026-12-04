@@ -1,0 +1,8 @@
+Signed-out UI opened the login form without requesting protected data. Show/Hide worked and invalid login displayed a generic message.
+Admin login loaded the authenticated profile before inventory, summary and analytics. Add Device and status controls were visible. Search and clear worked. Browser storage stayed empty.
+Logout cleared the dashboard. Viewer login showed the same data and analytics with no write controls. Browser refresh returned to login before any protected request.
+A protected request without an Authorization header received HTTP 401 and returned the UI to sign-in.
+At 390 px the login and dashboard fit the viewport, with scrolling contained inside the inventory table.
+The Admin form displayed the field-level 422 error for a reserved device ID and accepted the corrected input.
+In a separate database copy, the Admin used Add Device (HTTP 201) and Mark offline (HTTP 200). Inventory and totals refreshed.
+A simulated 403 response displayed a permission error and kept the UI signed in. The actual Viewer denials were verified separately against FastAPI.

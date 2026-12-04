@@ -1,0 +1,15 @@
+{% extends 'devices/base.html' %}
+
+{% block title %}Overview | NetPulse{% endblock %}
+{% block heading %}Device overview{% endblock %}
+{% block subtitle %}<p>Network health across your office locations.</p>{% endblock %}
+
+{% block content %}
+  <dl class="summary" aria-label="Device totals">
+    <div class="metric metric-total"><dt>Total devices</dt><dd>{{ totals.total }}</dd></div>
+    <div class="metric metric-online"><dt>Online</dt><dd>{{ totals.online }}</dd></div>
+    <div class="metric metric-offline"><dt>Offline</dt><dd>{{ totals.offline }}</dd></div>
+    <div class="metric metric-locations"><dt>Locations</dt><dd>{{ totals.locations }}</dd></div>
+  </dl>
+  {% include 'devices/_inventory.html' %}
+{% endblock %}

@@ -1,0 +1,28 @@
+NetPulse Hands-on 9 live verification
+FastAPI http://127.0.0.1:8001
+Vite http://127.0.0.1:5173
+
+Source: reconstructed Hands-on 7 demo SQLite inventory.
+Before schema initialization: 17 devices, 4 alerts, no users table.
+SQLite online backup completed before schema changes. Backup integrity: ok.
+After additive schema initialization: same 17 device rows and 4 alert rows, 0 users.
+Created: 2
+Skipped existing: 0
+Created: 0
+Skipped existing: 2
+GET /health and GET /docs returned 200 without an account.
+Missing token, invalid token and invalid login each returned 401 with the Bearer challenge and a generic error.
+Admin login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+Viewer login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+POST /devices as Viewer returned 403 Forbidden.
+PATCH /devices/RTR-106/status as Viewer returned 403 Forbidden.
+Viewer probe was simulated and read-only.
+CORS allowed both configured local frontend origins and rejected an unconfigured origin. Security headers appeared across successful and rejected responses. Preflight responses included request IDs.
+Signed-out UI opened the login form without requesting protected data. Show/Hide worked and invalid login displayed a generic message.
+Admin login loaded the authenticated profile before inventory, summary and analytics. Add Device and status controls were visible. Search and clear worked. Browser storage stayed empty.
+Logout cleared the dashboard. Viewer login showed the same data and analytics with no write controls. Browser refresh returned to login before any protected request.
+A protected request without an Authorization header received HTTP 401 and returned the UI to sign-in.
+At 390 px the login and dashboard fit the viewport, with scrolling contained inside the inventory table.
+The Admin form displayed the field-level 422 error for a reserved device ID and accepted the corrected input.
+In a separate database copy, the Admin used Add Device (HTTP 201) and Mark offline (HTTP 200). Inventory and totals refreshed.
+A simulated 403 response displayed a permission error and kept the UI signed in. The actual Viewer denials were verified separately against FastAPI.

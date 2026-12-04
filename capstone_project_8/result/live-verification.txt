@@ -1,0 +1,75 @@
+NetPulse Django live verification
+Django runserver at http://127.0.0.1:8085
+
+The browser walkthrough uses a disposable copy with its own Django SQLite file.
+$ python manage.py migrate --noinput
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, devices, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying devices.0001_initial... OK
+  Applying sessions.0001_initial... OK
+$ python manage.py showmigrations devices
+devices
+ [X] 0001_initial
+Empty dashboard returned HTTP 200 with 0 total, 0 online, 0 offline, and 0 locations.
+The public Add device link reversed to the Django Admin add form and redirected an anonymous browser to login.
+$ python manage.py seed_devices
+Created: 15
+Existing demo IDs: 0
+Current total: 15
+$ python manage.py seed_devices
+Created: 0
+Existing demo IDs: 15
+Current total: 15
+$ python manage.py shell -c
+7 objects imported automatically (use -v 2 for details).
+
+Device.objects.all(): ['NP-DEMO-RTR-001', 'NP-DEMO-RTR-002', 'NP-DEMO-RTR-003', 'NP-DEMO-RTR-004', 'NP-DEMO-RTR-005', 'NP-DEMO-SRV-001', 'NP-DEMO-SRV-002', 'NP-DEMO-SRV-003', 'NP-DEMO-SRV-004', 'NP-DEMO-SRV-005', 'NP-DEMO-SW-001', 'NP-DEMO-SW-002', 'NP-DEMO-SW-003', 'NP-DEMO-SW-004', 'NP-DEMO-SW-005']
+Device.objects.count(): 15
+filter(status=offline): 4
+filter(device_type=router): 5
+filter(location=Chennai): 3
+filter(device_name__icontains=Chennai): ['Chennai-Core-Router', 'Chennai-App-Server', 'Chennai-Access-Switch']
+The disposable Admin account was created through the interactive createsuperuser prompts.
+Seeded overview returned HTTP 200 and rendered 15 device rows with totals 15 / 11 / 4 / 5.
+GET /devices/?search=Chennai → HTTP 200, 3 device rows.
+GET /devices/?status=offline → HTTP 200, 4 device rows.
+GET /devices/?device_type=router → HTTP 200, 5 device rows.
+GET /devices/?search=Hyderabad&device_type=router&status=offline → HTTP 200, 1 device rows.
+GET /devices/?search=NoSuchDevice&device_type=router&status=offline → HTTP 200, 0 device rows.
+Combined filters preserved the selected GET values. Clear filters restored all 15 devices.
+At 390 px, navigation and filters fit the screen and the inventory table scrolls within its panel.
+Add device opened the real authenticated Admin form. Saving a new server produced a successful create message.
+Admin Change saved the updated name and offline status. Admin IP search and Offline filtering returned that one device.
+Admin Delete removed the disposable verification device. The original 15 devices and dashboard totals were restored.
+Admin CRUD and inventory filtering preserved the seeded device rows.
+$ python manage.py check
+System check identified no issues (0 silenced).
+$ python manage.py test
+Found 14 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (0 silenced).
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.115s
+
+OK
+Destroying test database for alias 'default'...
+After a Django server restart, the database still contained the original 15 devices and passed SQLite integrity_check.

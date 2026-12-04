@@ -1,0 +1,116 @@
+NetPulse Project 1 final verification
+December 4, 2026
+
+Backend test suite
+......................................................................   [100%]
+70 passed in 2.38s
+
+React production build
+> netpulse-dashboard@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 23 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.46 kB │ gzip:  0.30 kB
+dist/assets/index-Dp98rGzK.css   12.50 kB │ gzip:  3.73 kB
+dist/assets/index-Cl1V3SWK.js   242.52 kB │ gzip: 74.64 kB
+
+✓ built in 138ms
+
+Asynchronous probe demo
+Sequential results: [{'device_id': 'RTR-101', 'reachable': True, 'simulated': True}, {'device_id': 'SW-102', 'reachable': True, 'simulated': True}, {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]
+Sequential elapsed: 0.604 seconds
+Concurrent results: [{'device_id': 'RTR-101', 'reachable': True, 'simulated': True}, {'device_id': 'SW-102', 'reachable': True, 'simulated': True}, {'device_id': 'SRV-103', 'reachable': True, 'simulated': True}]
+Concurrent elapsed: 0.201 seconds
+
+SQLite CRUD demo
+SQLite CRUD demo using a temporary database
+Create: inserted DEMO-101 with status online.
+Read: looked up DEMO-101 (Demo Router).
+Update: changed DEMO-101 to offline.
+Delete: removed DEMO-101 and confirmed it was absent.
+
+SQLite integrity and analytics query plans
+SQLite 3.50.4 | netpulse.db
+PRAGMA integrity_check: ok
+devices indexes: sqlite_autoindex_devices_1
+alerts indexes: none
+
+Device type and status groups
+SELECT devices.device_type, devices.status, count(devices.device_id) AS device_count
+FROM devices
+WHERE devices.device_type IN ('router', 'switch', 'server') AND (devices.status = 'online' OR devices.status = 'offline') GROUP BY devices.device_type, devices.status
+  SCAN devices
+  USE TEMP B-TREE FOR GROUP BY
+
+Total alerts
+SELECT count(alerts.id) AS count_1
+FROM alerts
+  SCAN alerts
+
+Alerts per device
+SELECT devices.device_id, devices.name AS device_name, count(alerts.id) AS alert_count
+FROM devices LEFT OUTER JOIN alerts ON devices.device_id = alerts.device_id GROUP BY devices.device_id, devices.name ORDER BY alert_count DESC, devices.device_id
+  SCAN devices USING INDEX sqlite_autoindex_devices_1
+  SEARCH alerts USING AUTOMATIC COVERING INDEX (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+Repeated-alert devices
+SELECT devices.device_id, devices.name AS device_name, count(alerts.id) AS alert_count
+FROM devices JOIN alerts ON devices.device_id = alerts.device_id GROUP BY devices.device_id, devices.name
+HAVING count(alerts.id) > 1 ORDER BY alert_count DESC, devices.device_id
+  SCAN alerts
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?)
+  USE TEMP B-TREE FOR GROUP BY
+  USE TEMP B-TREE FOR ORDER BY
+
+Latest alert events
+SELECT alerts.id AS alert_id, alerts.device_id, devices.name AS device_name, alerts.message, alerts.timestamp
+FROM alerts JOIN (SELECT alerts.id AS id
+FROM alerts ORDER BY alerts.timestamp DESC, alerts.id DESC
+ LIMIT 5 OFFSET 0) AS latest_alert_ids ON alerts.id = latest_alert_ids.id LEFT OUTER JOIN devices ON devices.device_id = alerts.device_id ORDER BY alerts.timestamp DESC, alerts.id DESC
+  CO-ROUTINE latest_alert_ids
+  SCAN alerts
+  USE TEMP B-TREE FOR ORDER BY
+  SCAN latest_alert_ids
+  SEARCH alerts USING INTEGER PRIMARY KEY (rowid=?)
+  SEARCH devices USING INDEX sqlite_autoindex_devices_1 (device_id=?) LEFT-JOIN
+  USE TEMP B-TREE FOR ORDER BY
+
+Final live API and Chrome run
+NetPulse Project 1 final run
+FastAPI http://127.0.0.1:8001
+Vite production preview http://127.0.0.1:5173
+
+Fresh seed: 15 devices created, 0 created on repeat.
+Alert seed: 4 created, 0 created on repeat, 4 tagged alerts removed by cleanup.
+Cleanup preserved all 15 device rows, and the SQLite backups passed integrity checks.
+Source: reconstructed Hands-on 7 demo SQLite inventory.
+Before schema initialization: 17 devices, 4 alerts, no users table.
+SQLite online backup completed before schema changes. Backup integrity: ok.
+After additive schema initialization: same 17 device rows and 4 alert rows, 0 users.
+Created: 2
+Skipped existing: 0
+Created: 0
+Skipped existing: 2
+Health, Swagger, and the complete OpenAPI route set returned 200 without an account.
+Missing token, invalid token and invalid login each returned 401 with the Bearer challenge and a generic error.
+Admin login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+Viewer login and safe profile returned 200. Inventory, alerts and analytics returned 200 with 17 devices and 4 alerts.
+POST /devices as Viewer returned 403 Forbidden.
+PATCH /devices/RTR-106/status as Viewer returned 403 Forbidden.
+Viewer probe was simulated and read-only.
+CORS allowed both configured local frontend origins and rejected an unconfigured origin. Security headers appeared across successful and rejected responses. Preflight responses included request IDs.
+A repeated offline update returned 200 with the supplied request ID. The alert list still contained exactly 5 rows.
+Signed-out UI opened the login form without requesting protected data. Show/Hide worked and invalid login displayed a generic message.
+Admin login loaded the authenticated profile before inventory, summary and analytics. Add Device and status controls were visible. Search, status, and type filters combined and cleared successfully. Browser storage stayed empty.
+Logout cleared the dashboard. Viewer login showed the same data and analytics with no write controls. Browser refresh returned to login before any protected request.
+A protected request without an Authorization header received HTTP 401 and returned the UI to sign-in.
+At 390 px the login and dashboard fit the viewport, with scrolling contained inside the inventory table.
+The Admin form displayed the field-level 422 error for a reserved device ID and accepted the corrected input.
+In a separate database copy, the Admin used Add Device (HTTP 201) and Mark offline (HTTP 200). Inventory and totals refreshed.
+A simulated 403 response displayed a permission error and kept the UI signed in. The actual Viewer denials were verified separately against FastAPI.
+Workspace SQLite was checked read-only. Its device, alert, and account rows matched before and after the run.
